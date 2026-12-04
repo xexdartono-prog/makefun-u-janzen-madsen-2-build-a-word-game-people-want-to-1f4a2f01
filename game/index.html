@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alphabet Rent - spend the alphabet, vowels pay rent</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #10131c; color: #f2f4fa; font-family: Georgia, 'Times New Roman', serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 22px 26px; }
+  h1 { font-size: 44px; margin: 4px 0 2px; letter-spacing: 1px; }
+  .tagline { font-size: 20px; color: #ffd479; margin: 0 0 14px; }
+  .howto { background: #1b2133; border: 2px solid #ffd479; border-radius: 12px; padding: 14px 18px; font-size: 19px; line-height: 1.45; }
+  .howto h2 { margin: 0 0 8px; font-size: 24px; color: #ffd479; }
+  .howto p { margin: 6px 0; }
+  .howto-compact { background: #161b29; border: 1px solid #3a4566; border-radius: 10px; padding: 9px 14px; font-size: 16px; line-height: 1.4; margin-bottom: 12px; }
+  button.big { font-size: 22px; font-family: inherit; background: #ffd479; color: #141824; border: none; border-radius: 10px; padding: 12px 26px; cursor: pointer; font-weight: bold; margin-top: 12px; }
+  button.action { font-size: 20px; font-family: inherit; background: #ffd479; color: #141824; border: none; border-radius: 10px; padding: 10px 22px; cursor: pointer; font-weight: bold; }
+  button.ghost { font-size: 18px; font-family: inherit; background: transparent; color: #c9d2ea; border: 1px solid #55638c; border-radius: 10px; padding: 10px 18px; cursor: pointer; }
+  .columns { display: flex; gap: 18px; align-items: flex-start; }
+  .left { flex: 1.25; }
+  .right { flex: 1; }
+  #score-strip { display: flex; gap: 22px; font-size: 20px; background: #1b2133; border-radius: 10px; padding: 10px 16px; margin-bottom: 12px; }
+  #contract-card { background: #232c47; border: 2px solid #7ea2ff; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+  .contract-kicker { font-size: 16px; color: #a9bfff; text-transform: uppercase; letter-spacing: 1px; }
+  .contract-text { font-size: 30px; font-weight: bold; margin: 4px 0; }
+  .contract-note { font-size: 17px; color: #d7def5; }
+  .input-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  #word-input { flex: 1; font-size: 30px; font-family: inherit; letter-spacing: 3px; text-transform: uppercase; background: #0b0e16; color: #fff; border: 2px solid #ffd479; border-radius: 10px; padding: 10px 14px; }
+  #bank-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .tile { background: #232c47; color: #fff; border: 2px solid #55638c; border-radius: 10px; padding: 8px 2px 6px; cursor: pointer; font-family: inherit; }
+  .tile.vowel { border-color: #ffd479; background: #33301f; }
+  .tile.spent { opacity: 0.28; cursor: default; }
+  .tile-letter { display: block; font-size: 30px; font-weight: bold; line-height: 1.05; }
+  .tile-meta { display: block; font-size: 12px; color: #c9d2ea; }
+  .bank-caption { font-size: 16px; color: #c9d2ea; margin: 8px 0 0; }
+  #feedback { background: #161b29; border: 1px solid #3a4566; border-radius: 12px; padding: 12px 16px; min-height: 210px; }
+  .feedback-title { font-size: 22px; font-weight: bold; color: #ffd479; margin-bottom: 8px; }
+  .feedback-lines { margin: 0; padding-left: 4px; list-style: none; font-size: 18px; line-height: 1.5; }
+  .feedback-lines li.ok { color: #a7e8b0; }
+  .feedback-lines li.bad { color: #ff9d9d; }
+  .feedback-empty { font-size: 18px; color: #c9d2ea; }
+  .played-label { font-size: 17px; color: #a9bfff; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .played-chip { display: inline-block; background: #232c47; border: 1px solid #55638c; border-radius: 999px; padding: 4px 12px; font-size: 18px; margin: 0 4px 6px 0; }
+  .played-empty { font-size: 17px; color: #8b96b5; }
+  #end-panel { background: #1b2133; border: 2px solid #a7e8b0; border-radius: 12px; padding: 16px 20px; margin-top: 14px; font-size: 21px; }
+  #end-panel h2 { margin: 0 0 8px; font-size: 32px; color: #a7e8b0; }
+  #end-panel p { margin: 6px 0; }
+  body.phase-end .input-row { display: none; }
+  body.phase-end #feedback { min-height: 0; }
+  body.phase-end .feedback-lines { font-size: 16px; line-height: 1.35; }
+  body.phase-end #end-panel { font-size: 19px; padding: 12px 16px; margin-top: 10px; }
+  body.phase-end #end-panel h2 { font-size: 27px; }
+  body.phase-end button.big { margin-top: 8px; padding: 9px 20px; font-size: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Alphabet Rent</h1>
+  <p class="tagline">Spend the alphabet. Vowels pay rising rent.</p>
+
+  <section id="start-panel">
+    <div class="howto">
+      <h2>How to play</h2>
+      <p><strong>The twist:</strong> you rent one alphabet for 10 rounds. Each consonant can be spent only <strong>once</strong> all game; each vowel <strong>three times</strong>. Every vowel in a word pays rent equal to the round number, so vowels get pricier every round.</p>
+      <p><strong>Rules:</strong> each round shows a contract (for example: start with S, contain AR, end with E). Play a dictionary word of 3+ letters that meets the contract using only letters left in your bank. Score = letter points + length bonus + contract bonus &minus; vowel rent. Reach <strong>120 points</strong> by the end of round 10 to win.</p>
+      <p><strong>Controls:</strong> type a word and press <strong>Enter</strong> (or the Score word button). Click a bank tile to append that letter. Skip round scores 0 and spends nothing.</p>
+      <p><strong>Feedback:</strong> every check and every scoring line is shown line by line, so you always see why a word scored what it did.</p>
+      <p><strong>Letter values:</strong> rare letters pay more (Q and Z score 10, J and X score 8, K scores 5), so spend your rare consonants where they earn most before rent climbs.</p>
+    </div>
+    <button class="big" id="start-button" type="button">Start spending letters</button>
+  </section>
+
+  <section id="play-panel" style="display:none">
+    <div class="howto-compact"><strong>How to play:</strong> meet each round contract with a dictionary word. Consonants spend once, vowels three times, and each vowel pays rent equal to the round number. Type a word, press Enter to score it, or click bank tiles to build it. Reach 120 by round 10.</div>
+    <div id="score-strip"></div>
+    <div class="columns">
+      <div class="left">
+        <div id="contract-card"></div>
+        <div class="input-row">
+          <input id="word-input" type="text" autocomplete="off" spellcheck="false" placeholder="TYPE A WORD">
+          <button class="action" id="submit-button" type="button">Score word</button>
+          <button class="ghost" id="skip-button" type="button">Skip round</button>
+        </div>
+        <div id="bank-grid"></div>
+        <p class="bank-caption">Letter bank: gold tiles are vowels (3 uses each, rent rises each round). Greyed tiles are spent.</p>
+      </div>
+      <div class="right">
+        <div id="feedback"></div>
+        <div class="played-label">Words played</div>
+        <div id="played-words"></div>
+        <div id="end-panel" style="display:none">
+          <h2 id="end-title"></h2>
+          <div id="end-detail"></div>
+          <button class="big" id="again-button" type="button">Play again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="src/words.js"></script>
+<script src="src/rules.js"></script>
+<script src="src/render.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
